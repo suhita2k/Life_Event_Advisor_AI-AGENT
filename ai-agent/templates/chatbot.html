@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat - Life Event Advisor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .topbar-icon {
+            width: 42px; height: 42px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+        }
+        .topbar h2 { font-size: 1.1rem; font-weight: 600; }
+        .topbar small { font-size: 0.72rem; opacity: 0.8; display: block; }
+        .topbar-right { display: flex; gap: 8px; }
+        .topbar-btn {
+            padding: 7px 14px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .topbar-btn:hover { background: rgba(255,255,255,0.25); }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #f8fafc;
+        }
+
+        /* Bubbles */
+        .bubble-row {
+            display: flex;
+            gap: 10px;
+            max-width: 82%;
+        }
+        .bubble-row.user { align-self: flex-end; }
+        .bubble-row.ai { align-self: flex-start; }
+
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .avatar.ai-avatar { background: #eff6ff; color: #2563eb; }
+        .avatar.user-avatar { background: #334155; color: white; }
+
+        .bubble {
+            padding: 13px 17px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            word-wrap: break-word;
+        }
+        .bubble.user-bubble {
+            background: #2563eb;
+            color: white;
+            border-top-right-radius: 4px;
+        }
+        .bubble.ai-bubble {
+            background: #f1f5f9;
+            color: #334155;
+            border-top-left-radius: 4px;
+        }
+        .bubble-time {
+            display: block;
+            font-size: 0.68rem;
+            margin-top: 5px;
+            opacity: 0.6;
+        }
+
+        /* Typing indicator */
+        .typing-row {
+            display: none;
+            gap: 10px;
+            padding: 0 20px 8px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .typing-row.visible { display: flex; }
+        .typing-bubble {
+            padding: 10px 18px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 14px 20px;
+            border-top: 1px solid #e2e8f0;
+            background: white;
+            flex-shrink: 0;
+        }
+        .suggestions {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .sug-btn {
+            padding: 6px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 18px;
+            background: white;
+            font-size: 0.76rem;
+            color: #475569;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .sug-btn:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #eff6ff;
+        }
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+        #msgInput {
+            flex: 1;
+            padding: 13px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.93rem;
+            font-family: inherit;
+            color: #1e293b;
+            outline: none;
+            background: #f8fafc;
+        }
+        #msgInput:focus {
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+        #sendBtn {
+            padding: 13px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        #sendBtn:hover { background: #1d4ed8; }
+        #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .debug-bar {
+            padding: 4px 20px;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            background: #f8fafc;
+            border-top: 1px solid #f1f5f9;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 600px) {
+            .bubble-row { max-width: 95%; }
+            .suggestions { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="topbar-icon"><i class="fas fa-robot"></i></div>
+            <div>
+                <h2>AI Financial Advisor</h2>
+                <small>Powered by Groq AI • Online</small>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <button class="topbar-btn" onclick="clearAllChats()">
+                <i class="fas fa-trash"></i> Clear
+            </button>
+            <a href="/dashboard" class="topbar-btn">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- CHAT MESSAGES -->
+    <div class="chat-area" id="chatArea">
+
+        <!-- Welcome -->
+        <div class="bubble-row ai">
+            <div class="avatar ai-avatar"><i class="fas fa-robot"></i></div>
+            <div class="bubble ai-bubble">
+                Hello <strong>{{ current_user.username }}</strong>! 👋<br><br>
+                I'm your AI Financial Advisor. Ask me anything:<br><br>
+                🏠 Home buying &nbsp; 💍 Marriage &nbsp; 📚 Education<br>
+                👶 Child planning &nbsp; 🏖️ Retirement &nbsp; 💰 Savings
+            </div>
+        </div>
+
+        <!-- Previous Chats -->
+        {% for chat in chats %}
+        <div class="bubble-row user">
+            <div class="bubble user-bubble">
+                {{ chat.user_message }}
+                <span class="bubble-time">{{ chat.created_at.strftime('%I:%M %p') }}</span>
+            </div>
+            <div class="avatar user-avatar">{{ current_user.username[0]|upper }}</div>
+        </div>
+        <div class="bubble-row ai">
+            <div class="avatar ai-avatar"><i class="fas fa-robot"></i></div>
+            <div class="bubble ai-bubble">
+                {{ chat.ai_response | replace('\n', '<br>') | safe }}
+                <span class="bubble-time">{{ chat.created_at.strftime('%I:%M %p') }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- TYPING -->
+    <div class="typing-row" id="typingRow">
+        <div class="avatar ai-avatar"><i class="fas fa-robot"></i></div>
+        <div class="typing-bubble" id="typingBubble">Thinking...</div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+        <div class="suggestions">
+            <button class="sug-btn" onclick="sendChat('Can I afford to buy a house?')">🏠 Afford a house?</button>
+            <button class="sug-btn" onclick="sendChat('How much should I save for marriage?')">💍 Marriage savings</button>
+            <button class="sug-btn" onclick="sendChat('How should I start investing?')">📈 Start investing</button>
+            <button class="sug-btn" onclick="sendChat('How to plan for retirement?')">🏖️ Retirement plan</button>
+        </div>
+        <div class="input-row">
+            <input type="text" id="msgInput" placeholder="Type your question here..." autocomplete="off">
+            <button id="sendBtn" onclick="sendFromBox()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- DEBUG BAR -->
+    <div class="debug-bar" id="debugBar">Ready</div>
+
+    <!-- ALL JAVASCRIPT INLINE -->
+    <script>
+    // =============================================
+    // CHATBOT SCRIPT - COMPLETELY SELF CONTAINED
+    // =============================================
+
+    var INITIAL = "{{ current_user.username[0]|upper }}";
+    var sending = false;
+
+    // Enter key sends message
+    document.getElementById('msgInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendFromBox();
+        }
+    });
+
+    // Scroll down on load
+    goToBottom();
+
+    // Debug log
+    function debugLog(msg) {
+        console.log('[CHAT] ' + msg);
+        document.getElementById('debugBar').textContent = msg;
+    }
+
+    debugLog('Chat loaded. Ready to send messages.');
+
+    // Send from input box
+    function sendFromBox() {
+        var input = document.getElementById('msgInput');
+        var text = input.value.trim();
+        if (!text) {
+            debugLog('Empty message - type something first');
+            return;
+        }
+        input.value = '';
+        sendChat(text);
+    }
+
+    // MAIN SEND FUNCTION
+    function sendChat(message) {
+        if (sending) {
+            debugLog('Already sending, please wait...');
+            return;
+        }
+        if (!message || message.trim() === '') {
+            debugLog('Empty message');
+            return;
+        }
+
+        sending = true;
+        debugLog('Sending: ' + message);
+
+        // 1. Add user bubble
+        addUserBubble(message);
+
+        // 2. Show typing
+        document.getElementById('typingRow').classList.add('visible');
+        document.getElementById('sendBtn').disabled = true;
+        goToBottom();
+
+        // 3. Make API call using XMLHttpRequest
+        debugLog('Creating API request...');
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/chat', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.timeout = 60000;
+
+        xhr.onreadystatechange = function() {
+            // Only process when fully complete
+            if (xhr.readyState !== 4) return;
+
+            debugLog('Got response! Status: ' + xhr.status);
+
+            // Hide typing
+            document.getElementById('typingRow').classList.remove('visible');
+            document.getElementById('sendBtn').disabled = false;
+            sending = false;
+
+            // Process response
+            if (xhr.status === 200) {
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    debugLog('Success! Showing AI response.');
+                    addAIBubble(data.response || 'No response text', data.timestamp || getNow());
+                } catch (parseErr) {
+                    debugLog('JSON parse error: ' + parseErr);
+                    addAIBubble('Error parsing response: ' + xhr.responseText.substring(0, 100), getNow());
+                }
+            } else if (xhr.status === 0) {
+                debugLog('Request failed - status 0 (network issue or CORS)');
+                addAIBubble('Network error. Please make sure the Flask server is running and try again.', getNow());
+            } else if (xhr.status === 302 || xhr.status === 401) {
+                debugLog('Auth error - need to login again');
+                addAIBubble('Session expired. Please refresh the page and log in again.', getNow());
+            } else {
+                debugLog('HTTP Error: ' + xhr.status);
+                var errMsg = 'Server error (Status ' + xhr.status + ')';
+                try {
+                    var errData = JSON.parse(xhr.responseText);
+                    errMsg = errData.response || errData.error || errMsg;
+                } catch(e) {
+                    errMsg += ' - ' + xhr.responseText.substring(0, 100);
+                }
+                addAIBubble(errMsg, getNow());
+            }
+
+            goToBottom();
+            document.getElementById('msgInput').focus();
+        };
+
+        xhr.onerror = function() {
+            debugLog('XHR Network Error!');
+            document.getElementById('typingRow').classList.remove('visible');
+            document.getElementById('sendBtn').disabled = false;
+            sending = false;
+            addAIBubble('Network error. Cannot reach the server.', getNow());
+            goToBottom();
+        };
+
+        xhr.ontimeout = function() {
+            debugLog('XHR Timeout after 60s!');
+            document.getElementById('typingRow').classList.remove('visible');
+            document.getElementById('sendBtn').disabled = false;
+            sending = false;
+            addAIBubble('Request timed out. Please try again.', getNow());
+            goToBottom();
+        };
+
+        // Send the JSON
+        var body = JSON.stringify({ message: message });
+        debugLog('Sending JSON: ' + body);
+        xhr.send(body);
+        debugLog('Request sent, waiting for response...');
+    }
+
+    // ADD USER BUBBLE
+    function addUserBubble(text) {
+        var area = document.getElementById('chatArea');
+        var row = document.createElement('div');
+        row.className = 'bubble-row user';
+
+        row.innerHTML =
+            '<div class="bubble user-bubble">' +
+                escHTML(text) +
+                '<span class="bubble-time">' + getNow() + '</span>' +
+            '</div>' +
+            '<div class="avatar user-avatar">' + INITIAL + '</div>';
+
+        area.appendChild(row);
+    }
+
+    // ADD AI BUBBLE
+    function addAIBubble(text, time) {
+        var area = document.getElementById('chatArea');
+        var row = document.createElement('div');
+        row.className = 'bubble-row ai';
+
+        // Format markdown-like text
+        var html = text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>')
+            .replace(/^- /gm, '• ')
+            .replace(/<br>- /g, '<br>• ');
+
+        row.innerHTML =
+            '<div class="avatar ai-avatar"><i class="fas fa-robot"></i></div>' +
+            '<div class="bubble ai-bubble">' +
+                html +
+                '<span class="bubble-time">' + (time || getNow()) + '</span>' +
+            '</div>';
+
+        area.appendChild(row);
+    }
+
+    // SCROLL TO BOTTOM
+    function goToBottom() {
+        var area = document.getElementById('chatArea');
+        setTimeout(function() {
+            area.scrollTop = area.scrollHeight + 500;
+        }, 150);
+    }
+
+    // GET TIME
+    function getNow() {
+        var d = new Date();
+        var h = d.getHours();
+        var m = d.getMinutes();
+        var a = h >= 12 ? 'PM' : 'AM';
+        h = h % 12;
+        if (h === 0) h = 12;
+        if (m < 10) m = '0' + m;
+        return h + ':' + m + ' ' + a;
+    }
+
+    // ESCAPE HTML
+    function escHTML(s) {
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    // CLEAR CHAT
+    function clearAllChats() {
+        if (!confirm('Delete all chat history?')) return;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/chat/clear', true);
+        xhr.onload = function() {
+            var area = document.getElementById('chatArea');
+            while (area.children.length > 1) {
+                area.removeChild(area.lastChild);
+            }
+            debugLog('Chat cleared');
+        };
+        xhr.send();
+    }
+
+    // TYPING ANIMATION
+    setInterval(function() {
+        var el = document.getElementById('typingBubble');
+        if (!el) return;
+        var t = el.textContent;
+        var dots = (t.match(/\./g) || []).length;
+        el.textContent = 'Thinking' + '.'.repeat((dots % 3) + 1);
+    }, 500);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="container profile-page">
+    <div class="page-header">
+        <div><h1><i class="fas fa-user-circle"></i> Your Profile</h1><p>Update your financial details</p></div>
+        <a href="/dashboard" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="profile-grid">
+        <div class="profile-card">
+            <h3><i class="fas fa-user"></i> Account</h3>
+            <div class="profile-info">
+                <div class="profile-avatar">{{ current_user.username[0]|upper }}</div>
+                <div>
+                    <p><strong>{{ current_user.username }}</strong></p>
+                    <p>{{ current_user.email }}</p>
+                    <p><small>Member since {{ current_user.created_at.strftime('%B %Y') }}</small></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h3><i class="fas fa-rupee-sign"></i> Financial Profile</h3>
+            <form method="POST" action="/profile" class="profile-form">
+                <div class="form-row">
+                    <div class="form-group"><label>Monthly Income (₹)</label><input type="number" name="monthly_income" value="{{ profile.monthly_income or '' }}" placeholder="50000" min="0"></div>
+                    <div class="form-group"><label>Monthly Expenses (₹)</label><input type="number" name="monthly_expenses" value="{{ profile.monthly_expenses or '' }}" placeholder="25000" min="0"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Current Savings (₹)</label><input type="number" name="current_savings" value="{{ profile.current_savings or '' }}" placeholder="100000" min="0"></div>
+                    <div class="form-group"><label>Monthly Loan EMIs (₹)</label><input type="number" name="existing_loans" value="{{ profile.existing_loans or '' }}" placeholder="5000" min="0"></div>
+                </div>
+                <div class="form-group">
+                    <label>Risk Tolerance</label>
+                    <select name="risk_tolerance">
+                        <option value="low" {% if profile.risk_tolerance == 'low' %}selected{% endif %}>Low</option>
+                        <option value="moderate" {% if profile.risk_tolerance == 'moderate' %}selected{% endif %}>Moderate</option>
+                        <option value="high" {% if profile.risk_tolerance == 'high' %}selected{% endif %}>High</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Profile</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

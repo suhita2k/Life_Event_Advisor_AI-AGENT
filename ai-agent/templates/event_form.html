@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.name }}{% endblock %}
+
+{% block content %}
+<div class="container form-page">
+    <div class="form-header">
+        <a href="/dashboard" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+        <div class="form-header-info">
+            <div class="form-event-icon" style="background:{{ event.color }}20; color:{{ event.color }};"><i class="fas {{ event.icon }}"></i></div>
+            <div><h1>{{ event.name }}</h1><p>{{ event.description }}</p></div>
+        </div>
+    </div>
+
+    <div class="form-layout">
+        <form method="POST" action="/analyze" class="event-form" id="eventForm">
+            <input type="hidden" name="event_type" value="{{ event_name }}">
+
+            <div class="form-section">
+                <h3><i class="fas fa-rupee-sign"></i> Income & Expenses</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="monthly_income">Monthly Income (₹)</label>
+                        <input type="number" id="monthly_income" name="monthly_income" value="{{ profile.monthly_income if profile and profile.monthly_income else '' }}" placeholder="e.g. 50000" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="monthly_expenses">Monthly Expenses (₹)</label>
+                        <input type="number" id="monthly_expenses" name="monthly_expenses" value="{{ profile.monthly_expenses if profile and profile.monthly_expenses else '' }}" placeholder="e.g. 25000" min="0" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-piggy-bank"></i> Savings & Loans</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="current_savings">Current Savings (₹)</label>
+                        <input type="number" id="current_savings" name="current_savings" value="{{ profile.current_savings if profile and profile.current_savings else '' }}" placeholder="e.g. 100000" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="existing_loans">Monthly Loan EMIs (₹)</label>
+                        <input type="number" id="existing_loans" name="existing_loans" value="{{ profile.existing_loans if profile and profile.existing_loans else '' }}" placeholder="e.g. 5000" min="0" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-bullseye"></i> Goal Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="target_amount">Target Amount (₹)</label>
+                        <input type="number" id="target_amount" name="target_amount" value="{{ event.default_target }}" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="timeline_months">Timeline (Months)</label>
+                        <input type="number" id="timeline_months" name="timeline_months" value="{{ event.typical_timeline }}" min="1" max="600" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="risk_tolerance">Risk Tolerance</label>
+                    <select id="risk_tolerance" name="risk_tolerance">
+                        <option value="low">Low - I prefer safety</option>
+                        <option value="moderate" selected>Moderate - Balanced</option>
+                        <option value="high">High - I can take risks</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Additional Notes (Optional)</label>
+                    <textarea id="notes" name="notes" rows="3" placeholder="Any details..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-chart-bar"></i> Analyze My Plan</button>
+            </div>
+        </form>
+
+        <div class="form-sidebar">
+            <div class="sidebar-card">
+                <h4><i class="fas fa-info-circle"></i> Tips</h4>
+                <ul class="sidebar-tips">
+                    <li>Include all income sources</li>
+                    <li>Don't forget recurring expenses</li>
+                    <li>Include all savings and investments</li>
+                    <li>List all EMIs</li>
+                    <li>Be realistic with targets</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

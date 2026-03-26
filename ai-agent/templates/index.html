@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Life Event Advisor - Smart Financial Planning{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-content">
+        <h1 class="hero-title">Plan Life's Biggest Moments<br><span>With AI-Powered Confidence</span></h1>
+        <p class="hero-subtitle">From marriage to retirement, get personalized financial advice, smart savings plans, and instant affordability analysis.</p>
+        <div class="hero-buttons">
+            {% if current_user.is_authenticated %}
+                <a href="/dashboard" class="btn btn-primary btn-lg">Go to Dashboard</a>
+            {% else %}
+                <a href="/signup" class="btn btn-primary btn-lg">Get Started Free</a>
+                <a href="/login" class="btn btn-outline btn-lg">Login</a>
+            {% endif %}
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat"><strong>6+</strong><span>Life Events</span></div>
+            <div class="hero-stat"><strong>AI</strong><span>Powered</span></div>
+            <div class="hero-stat"><strong>100%</strong><span>Free</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section features-section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <h2>Why Choose Life Event Advisor?</h2>
+            <p>Everything you need to make confident financial decisions</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                <h3>AI-Powered Analysis</h3>
+                <p>Get intelligent, personalized financial advice powered by advanced AI.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-calculator"></i></div>
+                <h3>Smart Calculations</h3>
+                <p>Instant affordability checks, savings projections, and risk assessments.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+                <h3>Visual Insights</h3>
+                <p>Beautiful charts that make your financial data easy to understand.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Risk Assessment</h3>
+                <p>Know your financial health score and risk level before big decisions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-comments"></i></div>
+                <h3>AI Chat Assistant</h3>
+                <p>Ask questions anytime and get instant, personalized guidance.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                <h3>Secure & Private</h3>
+                <p>Your financial data is stored securely. Only you can access it.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section how-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>Three simple steps to financial clarity</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Choose Your Event</h3>
+                <p>Select from marriage, home buying, education, retirement, and more.</p>
+            </div>
+            <div class="step-connector"><i class="fas fa-arrow-right"></i></div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>Enter Your Details</h3>
+                <p>Fill in your income, expenses, savings, and goals.</p>
+            </div>
+            <div class="step-connector"><i class="fas fa-arrow-right"></i></div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Get AI Insights</h3>
+                <p>Receive personalized analysis, charts, and recommendations.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LIFE EVENTS -->
+<section class="section events-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Life Events We Cover</h2>
+            <p>Comprehensive planning for every major milestone</p>
+        </div>
+        <div class="events-grid">
+            <div class="event-card-landing" style="--accent:#e74c3c"><i class="fas fa-heart"></i><h3>Marriage</h3><p>Budget your dream wedding</p></div>
+            <div class="event-card-landing" style="--accent:#2ecc71"><i class="fas fa-home"></i><h3>Home Buying</h3><p>Plan your first home</p></div>
+            <div class="event-card-landing" style="--accent:#f39c12"><i class="fas fa-baby"></i><h3>Child Planning</h3><p>Prepare for family growth</p></div>
+            <div class="event-card-landing" style="--accent:#9b59b6"><i class="fas fa-graduation-cap"></i><h3>Education</h3><p>Invest in learning</p></div>
+            <div class="event-card-landing" style="--accent:#e67e22"><i class="fas fa-shield-alt"></i><h3>Emergency Fund</h3><p>Build a safety net</p></div>
+            <div class="event-card-landing" style="--accent:#1abc9c"><i class="fas fa-umbrella-beach"></i><h3>Retirement</h3><p>Secure golden years</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section testimonials-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>What Users Say</h2>
+            <p>Trusted by people planning their financial future</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"This app helped me plan my wedding budget perfectly!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">P</div>
+                    <div><strong>Priya S.</strong><br><small>Marriage Planning</small></div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"The step-by-step plan for home buying gave me clarity."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">R</div>
+                    <div><strong>Rahul M.</strong><br><small>Home Buying</small></div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-stars">★★★★★</div>
+                <p>"The chatbot answered all my retirement questions!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">A</div>
+                    <div><strong>Anita K.</strong><br><small>Retirement</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Take Control of Your Finances?</h2>
+            <p>Join users who are planning smarter with AI.</p>
+            {% if not current_user.is_authenticated %}
+                <a href="/signup" class="btn btn-primary btn-lg">Create Free Account</a>
+            {% else %}
+                <a href="/dashboard" class="btn btn-primary btn-lg">Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

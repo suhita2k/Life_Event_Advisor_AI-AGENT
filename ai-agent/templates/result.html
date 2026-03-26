@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Analysis Result{% endblock %}
+
+{% block content %}
+<div class="container result-page">
+    <div class="result-header">
+        <a href="/dashboard" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <div class="result-header-info">
+            <div class="result-event-icon" style="background:{{ event.color }}20; color:{{ event.color }};"><i class="fas {{ event.icon }}"></i></div>
+            <div><h1>{{ event.name }} Analysis</h1><p>{{ plan.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p></div>
+        </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="result-metrics">
+        <div class="metric-card metric-affordability">
+            <span class="metric-label">Affordability</span>
+            <span class="metric-value status-badge-lg {% if plan.affordability_status in ['Easily Affordable','Affordable'] %}status-safe{% elif plan.affordability_status == 'Tight but Possible' %}status-moderate{% else %}status-risky{% endif %}">{{ plan.affordability_status }}</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Health Score</span>
+            <span class="metric-value metric-score">{{ plan.financial_health_score|int }}<small>/100</small></span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Risk Level</span>
+            <span class="metric-value {% if plan.risk_level == 'Safe' %}text-safe{% elif plan.risk_level == 'Moderate' %}text-moderate{% else %}text-risky{% endif %}">{{ plan.risk_level }} ({{ plan.risk_percentage|int }}%)</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Monthly Savings Needed</span>
+            <span class="metric-value">₹{{ "{:,.0f}".format(plan.monthly_savings_needed) }}</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Suggested SIP</span>
+            <span class="metric-value">₹{{ "{:,.0f}".format(plan.suggested_sip) }}/mo</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Emergency Fund</span>
+            <span class="metric-value metric-small">{{ plan.emergency_fund_status }}</span>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="result-charts">
+        <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Income vs Expenses</h3><canvas id="resultPieChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-bar"></i> Goal Progress</h3><canvas id="resultBarChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-line"></i> Monthly Projection</h3><canvas id="resultLineChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-tachometer-alt"></i> Risk Meter</h3><canvas id="resultRiskChart"></canvas></div>
+    </div>
+
+    <!-- Details -->
+    <div class="result-details">
+        <h2><i class="fas fa-table"></i> Financial Details</h2>
+        <div class="details-grid">
+            <div class="detail-item"><span class="detail-label">Monthly Income</span><span class="detail-value">₹{{ "{:,.0f}".format(plan.monthly_income) }}</span></div>
+            <div class="detail-item"><span class="detail-label">Monthly Expenses</span><span class="detail-value">₹{{ "{:,.0f}".format(plan.monthly_expenses) }}</span></div>
+            <div class="detail-item"><span class="detail-label">Current Savings</span><span class="detail-value">₹{{ "{:,.0f}".format(plan.current_savings) }}</span></div>
+            <div class="detail-item"><span class="detail-label">Loan EMIs</span><span class="detail-value">₹{{ "{:,.0f}".format(plan.existing_loans) }}</span></div>
+            <div class="detail-item"><span class="detail-label">Target Amount</span><span class="detail-value">₹{{ "{:,.0f}".format(plan.target_amount) }}</span></div>
+            <div class="detail-item"><span class="detail-label">Timeline</span><span class="detail-value">{{ plan.timeline_months }} months</span></div>
+            <div class="detail-item"><span class="detail-label">Disposable Income</span><span class="detail-value">₹{{ "{:,.0f}".format(plan.disposable_income) }}/mo</span></div>
+            <div class="detail-item"><span class="detail-label">Risk Tolerance</span><span class="detail-value">{{ plan.risk_tolerance|capitalize }}</span></div>
+        </div>
+    </div>
+
+    <!-- AI Recommendations -->
+    <div class="result-ai">
+        <h2><i class="fas fa-robot"></i> AI Insights</h2>
+        <div class="ai-content">{{ plan.ai_recommendations | replace('\n', '<br>') | safe }}</div>
+    </div>
+
+    <div class="result-actions">
+        <a href="/dashboard" class="btn btn-outline"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/chatbot" class="btn btn-primary"><i class="fas fa-robot"></i> Ask AI More</a>
+        <a href="/history" class="btn btn-outline"><i class="fas fa-history"></i> History</a>
+    </div>
+</div>
+
+<div id="resultData" data-income="{{ plan.monthly_income }}" data-expenses="{{ plan.monthly_expenses }}" data-savings="{{ plan.current_savings }}" data-loans="{{ plan.existing_loans }}" data-target="{{ plan.target_amount }}" data-timeline="{{ plan.timeline_months }}" data-monthly-needed="{{ plan.monthly_savings_needed }}" data-disposable="{{ plan.disposable_income }}" data-health="{{ plan.financial_health_score }}" data-risk="{{ plan.risk_percentage }}" data-sip="{{ plan.suggested_sip }}" style="display:none;"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

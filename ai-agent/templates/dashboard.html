@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem;">
+
+    <!-- Welcome -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; color: #1e293b;">Welcome, {{ current_user.username }}! 👋</h1>
+            <p style="color: #64748b; margin-top: 0.25rem;">Here's your financial overview and planning tools.</p>
+        </div>
+        <a href="/profile" class="btn btn-outline btn-sm"><i class="fas fa-user-edit"></i> Update Profile</a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+        <div class="summary-card">
+            <div class="summary-icon" style="background: #dbeafe; color: #2563eb;"><i class="fas fa-wallet"></i></div>
+            <div class="summary-info">
+                <span class="summary-label">Monthly Income</span>
+                <span class="summary-value">₹{{ "{:,.0f}".format(income|default(0)) }}</span>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: #dcfce7; color: #16a34a;"><i class="fas fa-piggy-bank"></i></div>
+            <div class="summary-info">
+                <span class="summary-label">Current Savings</span>
+                <span class="summary-value">₹{{ "{:,.0f}".format(savings|default(0)) }}</span>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: #fef3c7; color: #d97706;"><i class="fas fa-heartbeat"></i></div>
+            <div class="summary-info">
+                <span class="summary-label">Health Score</span>
+                <span class="summary-value">{{ (health_score|default(0))|int }}/100</span>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: {% if risk_level|default('Safe') == 'Safe' %}#dcfce7{% elif risk_level|default('Safe') == 'Moderate' %}#fef3c7{% else %}#fee2e2{% endif %}; color: {% if risk_level|default('Safe') == 'Safe' %}#16a34a{% elif risk_level|default('Safe') == 'Moderate' %}#d97706{% else %}#dc2626{% endif %};">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="summary-info">
+                <span class="summary-label">Risk Level</span>
+                <span class="summary-value">{{ risk_level|default('Safe') }}</span>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: #ede9fe; color: #7c3aed;"><i class="fas fa-chart-line"></i></div>
+            <div class="summary-info">
+                <span class="summary-label">Suggested SIP</span>
+                <span class="summary-value">₹{{ "{:,.0f}".format(sip|default(0)) }}/mo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    {% if income|default(0) > 0 %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-pie" style="color: #2563eb;"></i> Income Breakdown</h3>
+            <canvas id="incomeChart" width="300" height="300"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3><i class="fas fa-heartbeat" style="color: #2563eb;"></i> Financial Health</h3>
+            <canvas id="healthChart" width="300" height="300"></canvas>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Event Selection -->
+    <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.35rem; color: #1e293b;"><i class="fas fa-calendar-check" style="color: #2563eb;"></i> Plan a Life Event</h2>
+        <p style="color: #64748b; font-size: 0.9rem; margin-top: 0.25rem;">Choose an event to start your personalized financial analysis</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+        {% for key, evt in events.items() %}
+        <a href="/event/{{ key }}" style="background: white; border: 2px solid #e2e8f0; border-radius: 16px; padding: 1.75rem; text-decoration: none; display: block; transition: all 0.3s;"
+           onmouseover="this.style.borderColor='{{ evt.color }}'; this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 15px rgba(0,0,0,0.1)';"
+           onmouseout="this.style.borderColor='#e2e8f0'; this.style.transform='none'; this.style.boxShadow='none';">
+            <div style="width: 52px; height: 52px; border-radius: 12px; background: {{ evt.color }}15; color: {{ evt.color }}; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 1rem;">
+                <i class="fas {{ evt.icon }}"></i>
+            </div>
+            <h3 style="font-size: 1.1rem; color: #1e293b; margin-bottom: 0.25rem;">{{ evt.name }}</h3>
+            <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1rem;">{{ evt.description }}</p>
+            <span style="color: #2563eb; font-weight: 600; font-size: 0.875rem;">Start Planning →</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Tips -->
+    <div style="margin-bottom: 2.5rem;">
+        <h2 style="font-size: 1.35rem; color: #1e293b; margin-bottom: 1rem;"><i class="fas fa-lightbulb" style="color: #f59e0b;"></i> AI Quick Tips</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem;">
+            {% for tip in tips %}
+            <div style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 1rem 1.25rem; font-size: 0.9rem; color: #475569;">
+                {{ tip }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Plans -->
+    {% if recent_plans %}
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.35rem; color: #1e293b; margin-bottom: 1rem;"><i class="fas fa-history" style="color: #2563eb;"></i> Recent Analyses</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+                <thead>
+                    <tr style="background: #f8fafc;">
+                        <th style="padding: 0.875rem 1rem; text-align: left; font-size: 0.85rem; color: #64748b; font-weight: 600;">Event</th>
+                        <th style="padding: 0.875rem 1rem; text-align: left; font-size: 0.85rem; color: #64748b; font-weight: 600;">Target</th>
+                        <th style="padding: 0.875rem 1rem; text-align: left; font-size: 0.85rem; color: #64748b; font-weight: 600;">Status</th>
+                        <th style="padding: 0.875rem 1rem; text-align: left; font-size: 0.85rem; color: #64748b; font-weight: 600;">Date</th>
+                        <th style="padding: 0.875rem 1rem; text-align: left; font-size: 0.85rem; color: #64748b; font-weight: 600;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plan in recent_plans %}
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 0.875rem 1rem; font-size: 0.9rem; color: #475569;">
+                            <i class="fas {{ events[plan.event_type].icon }}" style="color: {{ events[plan.event_type].color }};"></i>
+                            {{ events[plan.event_type].name }}
+                        </td>
+                        <td style="padding: 0.875rem 1rem; font-size: 0.9rem; color: #475569;">₹{{ "{:,.0f}".format(plan.target_amount) }}</td>
+                        <td style="padding: 0.875rem 1rem;">
+                            <span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+                                {% if plan.affordability_status in ['Easily Affordable', 'Affordable'] %}background:#dcfce7; color:#16a34a;
+                                {% elif plan.affordability_status == 'Tight but Possible' %}background:#fef3c7; color:#d97706;
+                                {% else %}background:#fee2e2; color:#dc2626;{% endif %}">
+                                {{ plan.affordability_status }}
+                            </span>
+                        </td>
+                        <td style="padding: 0.875rem 1rem; font-size: 0.9rem; color: #94a3b8;">{{ plan.created_at.strftime('%b %d') }}</td>
+                        <td style="padding: 0.875rem 1rem;"><a href="/result/{{ plan.id }}" class="btn btn-sm btn-outline">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="text-align: center; margin-top: 1rem;">
+            <a href="/history" class="btn btn-outline">View All History</a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<div id="chartData"
+     data-income="{{ income|default(0) }}"
+     data-expenses="{{ expenses|default(0) }}"
+     data-savings="{{ savings|default(0) }}"
+     data-loans="{{ loans|default(0) }}"
+     data-disposable="{{ disposable|default(0) }}"
+     data-health="{{ health_score|default(0) }}"
+     data-risk="{{ risk_pct|default(0) }}"
+     style="display:none;"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

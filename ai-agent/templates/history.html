@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}History - Life Event Advisor{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto;">
+
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.5rem; color: #1e293b;"><i class="fas fa-history" style="color: #2563eb;"></i> Your Saved Plans</h1>
+            <p style="color: #64748b; font-size: 0.9rem; margin-top: 0.25rem;">Review and manage your previous financial analyses</p>
+        </div>
+        <a href="/dashboard" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    {% if plans %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.25rem;">
+        {% for plan in plans %}
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: all 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+
+            <!-- Card Header -->
+            <div style="padding: 1.25rem; display: flex; justify-content: space-between; align-items: flex-start; border-left: 4px solid {{ events[plan.event_type].color }};">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas {{ events[plan.event_type].icon }}" style="color: {{ events[plan.event_type].color }}; font-size: 1.25rem;"></i>
+                    <div>
+                        <h3 style="font-size: 1rem; color: #1e293b; margin: 0;">{{ events[plan.event_type].name }}</h3>
+                        <small style="color: #94a3b8; font-size: 0.75rem;">{{ plan.created_at.strftime('%B %d, %Y') }}</small>
+                    </div>
+                </div>
+                <span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+                    {% if plan.affordability_status in ['Easily Affordable', 'Affordable'] %}
+                        background: #dcfce7; color: #16a34a;
+                    {% elif plan.affordability_status == 'Tight but Possible' %}
+                        background: #fef3c7; color: #d97706;
+                    {% else %}
+                        background: #fee2e2; color: #dc2626;
+                    {% endif %}">
+                    {{ plan.affordability_status }}
+                </span>
+            </div>
+
+            <!-- Card Stats -->
+            <div style="padding: 0 1.25rem;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                    <div style="background: #f8fafc; padding: 0.625rem; border-radius: 8px; text-align: center;">
+                        <span style="display: block; font-size: 0.7rem; color: #94a3b8; text-transform: uppercase;">Target</span>
+                        <strong style="font-size: 0.9rem; color: #1e293b;">₹{{ "{:,.0f}".format(plan.target_amount) }}</strong>
+                    </div>
+                    <div style="background: #f8fafc; padding: 0.625rem; border-radius: 8px; text-align: center;">
+                        <span style="display: block; font-size: 0.7rem; color: #94a3b8; text-transform: uppercase;">Timeline</span>
+                        <strong style="font-size: 0.9rem; color: #1e293b;">{{ plan.timeline_months }} months</strong>
+                    </div>
+                    <div style="background: #f8fafc; padding: 0.625rem; border-radius: 8px; text-align: center;">
+                        <span style="display: block; font-size: 0.7rem; color: #94a3b8; text-transform: uppercase;">Health</span>
+                        <strong style="font-size: 0.9rem; color: #1e293b;">{{ plan.financial_health_score|int }}/100</strong>
+                    </div>
+                    <div style="background: #f8fafc; padding: 0.625rem; border-radius: 8px; text-align: center;">
+                        <span style="display: block; font-size: 0.7rem; color: #94a3b8; text-transform: uppercase;">Risk</span>
+                        <strong style="font-size: 0.9rem;
+                            {% if plan.risk_level == 'Safe' %}color: #16a34a;
+                            {% elif plan.risk_level == 'Moderate' %}color: #d97706;
+                            {% else %}color: #dc2626;{% endif %}">
+                            {{ plan.risk_level }}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div style="padding: 1.25rem; display: flex; gap: 0.5rem; border-top: 1px solid #f1f5f9; margin-top: 1rem;">
+                <a href="/result/{{ plan.id }}" class="btn btn-primary btn-sm"><i class="fas fa-eye"></i> View Details</a>
+                <form method="POST" action="/delete-plan/{{ plan.id }}" style="display: inline;" onsubmit="return confirm('Delete this plan?');">
+                    <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div style="text-align: center; padding: 4rem 2rem; background: white; border: 2px dashed #cbd5e1; border-radius: 16px;">
+        <i class="fas fa-folder-open" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; display: block;"></i>
+        <h2 style="color: #475569; margin-bottom: 0.5rem;">No Saved Plans Yet</h2>
+        <p style="color: #94a3b8; margin-bottom: 1.5rem;">Start by selecting a life event from your dashboard and running an analysis.</p>
+        <a href="/dashboard" class="btn btn-primary"><i class="fas fa-plus"></i> Create Your First Plan</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
